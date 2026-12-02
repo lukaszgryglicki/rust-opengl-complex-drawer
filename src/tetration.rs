@@ -34,6 +34,21 @@ pub fn super_root(value: Complex64, height: Complex64) -> Complex64 {
     solve(Some("--sroot"), value, height)
 }
 
+/// `base^^^height`, the pentation.
+pub fn pentation(base: Complex64, height: Complex64) -> Complex64 {
+    solve(Some("--pen"), base, height)
+}
+
+/// The height `h` with `base^^^h = value`.
+pub fn penta_log(base: Complex64, value: Complex64) -> Complex64 {
+    solve(Some("--plog"), base, value)
+}
+
+/// The base `b` with `b^^^height = value`.
+pub fn penta_root(value: Complex64, height: Complex64) -> Complex64 {
+    solve(Some("--proot"), value, height)
+}
+
 fn solve(mode: Option<&str>, a: Complex64, b: Complex64) -> Complex64 {
     match evaluate_with(Path::new("tet"), mode, a, b) {
         Ok(value) => value,
