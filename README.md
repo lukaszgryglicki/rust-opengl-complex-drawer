@@ -284,7 +284,7 @@ The iso-line count can be adjusted from `1` to `255`.
 
 ## Expression grammar
 
-Supported operators: `+`, `-`, `*`, `/`, `^`, `^^`, parentheses, comma-separated function calls, unary signs, and implicit multiplication such as `2x`, `2sin(x)`, `(x+1)(x-1)`.
+Supported operators: `+`, `-`, `*`, `/`, `^`, `^^`, `^^^`, `∘`, parentheses, comma-separated function calls, unary signs, and implicit multiplication such as `2x`, `2sin(x)`, `(x+1)(x-1)`.
 
 `base^^height` runs PATH's external `tet -q 13 base_re base_im height_re height_im`;
 no tetration algorithm is implemented here. `^^` binds more tightly than `^`,
@@ -299,7 +299,27 @@ The inverses of tetration solve `b^^h = z` through the same executable:
 super-root, the base `b`, and runs `tet -q --sroot 13 z_re z_im h_re h_im`.
 Both arguments can be expressions, for example `x^^x + ate(2+i, x) - ssrt(x, 1.5-i)`.
 
-The `13` of those three commands is the number of significant digits that `tet` is asked
+Pentation is the tetration again and again, `b^^^0 = 1` and `b^^^(h+1) = b^^(b^^^h)`,
+and comes from the same executable (a `tet` build of December 2026 or later):
+`base^^^height` runs `tet -q --pen 13 b_re b_im h_re h_im`. `^^^` binds more tightly
+than `^^` and associates right as well: `a^^b^^^c` is `a^^(b^^^c)` and `a^^^b^^c` is
+`(a^^^b)^^c`. `pen(b, h)` is `b^^^h` written as a function; `plog(b, z)` is the
+penta-logarithm, the height `h` with `b^^^h = z`, and runs
+`tet -q --plog 13 b_re b_im z_re z_im`; `proot(z, h)` is the penta-root, the base `b`,
+and runs `tet -q --proot 13 z_re z_im h_re h_im`. `tet` has the whole heights from `-2`
+on for every base (`x^^^3` is `x^^(x^^x)`) and the other heights, real or complex, for
+real bases above 1 (`e^^^x`); every other sample is a hole.
+
+Zeration, the operation before addition, is local math and needs no `tet`: `a∘b`,
+`zer(a, b)` or `hyp0(a, b)` is `b + 1`, the successor of the second operand whatever the
+first is, and `zlog(a, c)` is `c - 1`, the `b` with `a∘b = c`. The first operand is still
+calculated and has to be a number: where it is not, the sample is a hole. `∘` binds
+less than `+` and associates left: `1∘2+3` is `1∘(2+3)`, `a∘b∘c` is `(a∘b)∘c`.
+Logarithmic zeration is another operation, of three operands: `lzer(x, y, b)` is
+`log_b(b^x + b^y)` and `lzinv(x, y, b)` is `log_b(b^x - b^y)`, its inverse, both with
+principal logarithms (`lzer(a, a, 2)` is `a + 1`).
+
+The `13` of those commands is the number of significant digits that `tet` is asked
 for. `--tet-prec=N` (or `--tet-prec N`) asks for `N` instead, an integer from 1 to 15,
 when the function is calculated: for the grid, the lines along the axes, the derivatives
 and the fractional iteration, which can be hundreds of thousands of runs. The constant
@@ -312,7 +332,8 @@ and change nothing for others.
 Grid sampling uses the existing CPU workers, with at most one `tet` process per
 worker and `RAYON_NUM_THREADS=1` per child. Failed or nonfinite results become invalid
 values/holes; the first three errors are reported in the terminal. Expressions
-without `^^`, `tet`, `slog` or `ssrt` do not require `tet`. Tetration, especially with
+without `^^`, `^^^`, `tet`, `slog`, `ssrt`, `pen`, `plog` or `proot` do not require
+`tet`. Tetration, especially with
 numerical derivatives or fractional iteration, can be slow; camera rotation and
 recoloring reuse the calculated data, as do visibility, scale and contour changes.
 A super-root at a non-integer height can take seconds to minutes per sample, which
@@ -383,7 +404,7 @@ with a finite complex value, the lower left and the upper right corner of the do
 the four range arguments has to be real; `re(...)` and `im(...)` take the parts of any
 expression.
 
-Functions include: `abs`, `mag`, `mod`, `norm`, `abs2`, `mag2`, `norm_sqr`, `normsq`, `l1_norm`, `l1`, `manhattan`, `taxicab`, `arg`, `phase`, `to_polar`, `polar_r`, `radius`, `polar_theta`, `theta`, `re`, `real`, `im`, `imag`, `conj`, `conjugate`, `recip`, `inverse`, `inv`, `finv`, predicates such as `is_nan`, `is_infinite`, `is_finite`, `is_normal`, `sgn`, `sign`, `signum`, `cis`, `exp`, `exp2`, `expf`, `ln`, `log`, `log2`, `log10`, `sqrt`, `cbrt`, `sin`, `cos`, `tan`, inverse trig, hyperbolic functions, `sec`, `csc`, `cot`, `sech`, `csch`, `coth`, `gamma` (`tgamma`), `factorial` (`fact`), `tet`, `slog` (`ate`), `ssrt` (`sroot`), `pow`, `powc`, `powf`, `powi`, `powu`, `root`, `scale`, `unscale`, `fdiv`, `complex`, `rect`, `new`, `polar`, `from_polar`, and several component-wise rounding functions. Predicates return `1+0i` for true and `0+0i` for false.
+Functions include: `abs`, `mag`, `mod`, `norm`, `abs2`, `mag2`, `norm_sqr`, `normsq`, `l1_norm`, `l1`, `manhattan`, `taxicab`, `arg`, `phase`, `to_polar`, `polar_r`, `radius`, `polar_theta`, `theta`, `re`, `real`, `im`, `imag`, `conj`, `conjugate`, `recip`, `inverse`, `inv`, `finv`, predicates such as `is_nan`, `is_infinite`, `is_finite`, `is_normal`, `sgn`, `sign`, `signum`, `cis`, `exp`, `exp2`, `expf`, `ln`, `log`, `log2`, `log10`, `sqrt`, `cbrt`, `sin`, `cos`, `tan`, inverse trig, hyperbolic functions, `sec`, `csc`, `cot`, `sech`, `csch`, `coth`, `gamma` (`tgamma`), `factorial` (`fact`), `tet`, `slog` (`ate`), `ssrt` (`sroot`), `pen`, `plog`, `proot`, `zer` (`hyp0`), `zlog`, `lzer`, `lzinv`, `pow`, `powc`, `powf`, `powi`, `powu`, `root`, `scale`, `unscale`, `fdiv`, `complex`, `rect`, `new`, `polar`, `from_polar`, and several component-wise rounding functions. Predicates return `1+0i` for true and `0+0i` for false.
 
 A zero real or imaginary part has no sign, as in `tet`, so a negative real number is
 on the upper side of a branch cut: `sqrt(-4)` is `2i`, `ln(-1)` is `pi i`, and
